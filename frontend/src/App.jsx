@@ -8,6 +8,7 @@ export default function App() {
   const [expenses, setExpenses] = useState([]);
   const [form, setForm] = useState(empty);
   const [error, setError] = useState("");
+  const [budget, setBudget] = useState(localStorage.getItem("budget") || "");
 
   const load = async () => {
     try {
@@ -50,11 +51,32 @@ export default function App() {
   };
 
   const total = expenses.reduce((sum, x) => sum + x.amount, 0);
+  const now = new Date();
+const spent = expenses
+  .filter((x) => {
+    const d = new Date(x.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  })
+  .reduce((sum, x) => sum + x.amount, 0);
 
   return (
     <div className="box">
       <h1>Smart Expense Tracker</h1>
       <h2>Total: ₹{total}</h2>
+      <input
+  type="number"
+  min="0"
+  placeholder="Monthly budget"
+  value={budget}
+  onChange={(e) => {
+    setBudget(e.target.value);
+    localStorage.setItem("budget", e.target.value);
+  }}
+/>
+<p>Spent this month: ₹{spent}</p>
+{budget > 0 && spent > budget && (
+  <p className="error">Over budget by ₹{spent - budget}!</p>
+)}
       {error && <p className="error">{error}</p>}
 
       <form onSubmit={add}>
